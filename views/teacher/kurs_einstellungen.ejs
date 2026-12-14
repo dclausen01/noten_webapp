@@ -15,6 +15,15 @@
   <p class="hint">Die <strong>Gewichtung von Unterrichtsleistung und schriftlicher Leistung</strong> stellst du in der Noteneingabe unter „Notenübersicht“ ein.</p>
 </section>
 
+<% if (user.isAdmin) { %>
+<section class="card">
+  <h2>Notenschlüssel</h2>
+  <p>Aktuell: <strong><%= fach.notenschluessel %></strong></p>
+  <p><a class="btn" href="/admin/klassen/<%= fach.klasse_id %>/notenschluessel">🔑 Notenschlüssel ändern (Admin)</a></p>
+  <p class="hint">Nur die Administration kann den Schlüssel ändern; die Lehrkräfte des Kurses sehen danach einen Hinweis.</p>
+</section>
+<% } %>
+
 <% if (darfLoeschen) { %>
 <section class="card fach-loeschen">
   <h2>Kurs löschen</h2>

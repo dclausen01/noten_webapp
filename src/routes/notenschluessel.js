@@ -5,7 +5,7 @@
 
 import { requireAuth } from '../auth.js';
 import { ladeMeineKlassen } from '../auth.js';
-import { TYPEN, globalerSchluessel, folgtGlobal, schluesselTypVon, tabelle, markiereGelesen } from '../notenschluessel.js';
+import { TYPEN, globalerSchluessel, folgtGlobal, schluesselTypVon, tabelle, markiereGelesen, markiereKlassenHinweisGelesen } from '../notenschluessel.js';
 import { getDb } from '../db.js';
 import { sicheresZiel } from '../weiterleitung.js';
 import { punkteAusIhkNote, spaTendenz } from '../spa-leistung.js';
@@ -39,6 +39,12 @@ export default async function notenschluesselRoutes(fastify) {
     };
     const hatSpa = klassen.some((k) => k.notenschluessel === 'SPA');
     return reply.viewEjs('notenschluessel.ejs', { user, schluessel: schluessel.filter((s) => s.typ !== 'SPA'), spaSchluessel: schluessel.find((s) => s.typ === 'SPA'), eigene, hatSpa, spa });
+  });
+
+  fastify.post('/notenschluessel/klasse-gelesen', async (request, reply) => {
+    const ids = String(request.body?.id || '').split(',').map((x) => Number.parseInt(x, 10)).filter((n) => Number.isInteger(n));
+    markiereKlassenHinweisGelesen(request.user.id, ids);
+    return reply.redirect(sicheresZiel(request.body?.weiter, '/start'));
   });
 
   fastify.post('/notenschluessel/gelesen', async (request, reply) => {

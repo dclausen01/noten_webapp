@@ -267,6 +267,7 @@ export const ARTIKEL = [
       ] },
       { titel: 'Änderungen', absaetze: [
         'Die Zahlen pflegt die **Administration** zentral (Admin → Notenschlüssel); sie gelten für alle Klassen. Wird ein Schlüssel geändert, den du nutzt, erscheint oben eine Meldung mit Datum und Hinweis. **Verstanden** blendet sie aus; die Änderung gilt ab dem laufenden Halbjahr.',
+        'Stellt die Administration den **Schlüsseltyp einer Klasse oder eines Kurses** um (IHK ↔ BG), erscheint ebenfalls eine Meldung. Klausur- und Zusatzleistungsnoten werden dann aus den Punkten **neu berechnet**. **Direkt eingetragene Endnoten** und Konferenznoten bleiben dagegen unverändert (alte Skala): Bitte prüfe sie, korrigiere sie bei Bedarf und synchronisiere bereits synchronisierte Noten erneut.',
       ] },
     ],
     links: [{ text: 'Notenschlüssel ansehen', href: '/notenschluessel' }], verwandt: ['klausur-teile', 'spa'],

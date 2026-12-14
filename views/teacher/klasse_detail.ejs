@@ -31,6 +31,9 @@
       <% if (klasse.notenschluessel === 'SPA' && istKlassenlehrer) { %>
         <a class="menue-eintrag" role="menuitem" href="/teacher/klassen/<%= klasse.id %>/zeugnis">📋 Zeugnisübersicht</a>
       <% } %>
+      <% if (user.isAdmin && !klasse.ist_ablage) { %>
+        <a class="menue-eintrag" role="menuitem" href="/admin/klassen/<%= klasse.id %>/notenschluessel" title="Nur Administration: IHK/BG der Klasse ändern">🔑 Notenschlüssel ändern (Admin)</a>
+      <% } %>
       <% if (kannExportieren) { %>
         <a class="menue-eintrag" role="menuitem" href="/export/klasse/<%= klasse.id %>.csv">📥 CSV-Export</a>
       <% } %>

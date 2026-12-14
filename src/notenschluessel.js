@@ -218,3 +218,72 @@ export function markiereGelesen(userId, typ = null) {
     if (!typ || typ === g.typ) stmt.run(userId, g.typ, g.version);
   }
 }
+
+// ---------- Wechsel des Schlüsseltyps einer Klasse (Administration) ----------
+
+/**
+ * Hält fest, dass die Administration den Schlüsseltyp einer Klasse/eines Kurses gewechselt hat (z. B. IHK -> BG). Zählt dabei die
+ * direkt eingetragenen Endnoten und Konferenznoten der Klasse: Sie sind Werte der alten Skala und werden NICHT automatisch
+ * umgerechnet (Klausur- und Zusatzleistungsnoten dagegen schon, sie werden aus den Punkten neu berechnet).
+ */
+export function protokolliereKlassenWechsel(klasseId, von, nach, userId) {
+  const db = getDb();
+  const endnoten = db.prepare(`
+    SELECT COUNT(*) AS c FROM halbjahr_endnoten e JOIN faecher f ON f.id = e.fach_id WHERE f.klasse_id = ? AND e.note IS NOT NULL
+  `).get(klasseId).c;
+  const konferenz = db.prepare(`
+    SELECT COUNT(*) AS c FROM fach_sync_stand s JOIN faecher f ON f.id = s.fach_id WHERE f.klasse_id = ? AND s.konferenz_note IS NOT NULL
+  `).get(klasseId).c;
+  const info = db.prepare(`
+    INSERT INTO klassen_ns_aenderungen (klasse_id, von, nach, geaendert_von_id, endnoten, konferenznoten) VALUES (?, ?, ?, ?, ?, ?)
+  `).run(klasseId, von, nach, userId ?? null, endnoten, konferenz);
+  return { id: Number(info.lastInsertRowid), endnoten, konferenznoten: konferenz };
+}
+
+/**
+ * Offene Hinweise auf gewechselte Schlüsseltypen für diese Person: nur für Klassen/Kurse, an denen sie beteiligt ist, nur für
+ * Änderungen nach der Anlage ihres Kontos, bis sie „Verstanden“ wählt. Admins bekommen keine.
+ */
+export function klassenWechselHinweiseFuer(user) {
+  if (!user || user.isAdmin) return [];
+  const db = getDb();
+  const offen = db.prepare(`
+    SELECT a.*, k.name AS klasse_name, k.ist_kurs_huelle,
+           (SELECT f.id FROM faecher f WHERE f.klasse_id = k.id AND f.ist_kurs = 1 LIMIT 1) AS kurs_id,
+           (SELECT f.name FROM faecher f WHERE f.klasse_id = k.id AND f.ist_kurs = 1 LIMIT 1) AS kurs_name
+    FROM klassen_ns_aenderungen a JOIN klassen k ON k.id = a.klasse_id
+    WHERE NOT EXISTS (SELECT 1 FROM klassen_ns_gelesen g WHERE g.user_id = ? AND g.aenderung_id = a.id)
+      AND a.geaendert_at >= COALESCE((SELECT created_at FROM users WHERE id = ?), '0000-00-00')
+    ORDER BY a.id
+  `).all(user.id, user.id);
+  if (!offen.length) return [];
+  const meineKlassen = new Set(ladeMeineKlassen(user.id).map((k) => k.id));
+  const meineKurse = new Set(db.prepare(`
+    SELECT f.klasse_id FROM faecher f JOIN fach_zuweisungen fz ON fz.fach_id = f.id WHERE fz.user_id = ? AND f.ist_kurs = 1
+  `).all(user.id).map((r) => r.klasse_id));
+  // Mehrere offene Wechsel derselben Klasse (z. B. IHK -> BG -> IHK) werden zu einem Hinweis zusammengefasst; ein Hinweis
+  // gilt als erledigt, wenn alle zugehörigen Wechsel bestätigt sind.
+  const gruppen = new Map();
+  for (const a of offen.filter((x) => (x.ist_kurs_huelle ? meineKurse.has(x.klasse_id) : meineKlassen.has(x.klasse_id)))) {
+    const g = gruppen.get(a.klasse_id);
+    if (!g) {
+      gruppen.set(a.klasse_id, {
+        ids: [a.id], name: a.ist_kurs_huelle ? (a.kurs_name || a.klasse_name) : a.klasse_name, kurs: Boolean(a.ist_kurs_huelle),
+        link: a.ist_kurs_huelle ? `/teacher/fach/${a.kurs_id}` : `/teacher/klassen/${a.klasse_id}`,
+        von: a.von, nach: a.nach, geaendertAt: a.geaendert_at, endnoten: a.endnoten, konferenznoten: a.konferenznoten,
+      });
+    } else {
+      g.ids.push(a.id); g.nach = a.nach; g.geaendertAt = a.geaendert_at;
+      g.endnoten = Math.max(g.endnoten, a.endnoten); g.konferenznoten = Math.max(g.konferenznoten, a.konferenznoten);
+    }
+  }
+  return [...gruppen.values()].filter((g) => g.von !== g.nach).map((g) => ({ ...g, id: g.ids.join(',') }));
+}
+
+/** Markiert einen (oder alle offenen) Klassen-Wechselhinweise für die Person als gelesen. */
+export function markiereKlassenHinweisGelesen(userId, aenderungIds = null) {
+  const db = getDb();
+  const ids = aenderungIds && aenderungIds.length ? aenderungIds : db.prepare('SELECT id FROM klassen_ns_aenderungen').all().map((r) => r.id);
+  const stmt = db.prepare('INSERT OR IGNORE INTO klassen_ns_gelesen (user_id, aenderung_id) VALUES (?, ?)');
+  for (const id of ids) stmt.run(userId, id);
+}

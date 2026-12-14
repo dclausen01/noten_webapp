@@ -6,6 +6,14 @@ Versionsnummer (`package.json`: `version`) und Release-Datum
 `0.36.0` laufend bei jedem Versionssprung um einen Eintrag ergänzt -- ältere
 Versionen sind hier nicht rückwirkend erfasst.
 
+## 1.19.0 - 2026-12-14
+
+### Notenschlüssel einer Klasse: Administration kann immer ändern, Lehrkräfte bekommen einen Hinweis
+
+- Die **Administration kann den Notenschlüssel (IHK ↔ BG) einer Klasse jetzt immer ändern.** Betrifft der Wechsel klassenübergreifende Kurse mit gemischten Schlüsseln, wird er nicht mehr einfach abgelehnt, sondern lässt sich mit **„Trotzdem ändern“** bestätigen. Der Knopf **🔑 Notenschlüssel ändern (Admin)** steht jetzt auch auf der Klassenseite und bei den Kurs-Einstellungen. (SPA-Klassen bleiben wegen ihrer festen Fächerstruktur ausgenommen.)
+- **Hinweis für die Lehrkräfte:** Wer an der Klasse bzw. dem Kurs beteiligt ist, sieht oben eine Meldung „Bei der Klasse … wurde der Notenschlüssel von … auf … geändert“ mit der Bitte, die Umrechnung zu prüfen und bei Bedarf zu korrigieren; sie nennt, wie viele direkt eingetragene Endnoten und Konferenznoten noch aus der alten Skala stammen, und bleibt bis „Verstanden“ stehen (mehrere Wechsel derselben Klasse werden zusammengefasst).
+- Klausur- und Zusatzleistungsnoten werden aus den Punkten sofort neu berechnet; Fächer mit automatischem Sync werden gleich neu synchronisiert. Direkt eingetragene Endnoten werden bewusst **nicht** automatisch umgerechnet. Hilfe ergänzt.
+
 ## 1.18.0 - 2026-12-14
 
 ### Notenbesprechung für alle Lehrkräfte

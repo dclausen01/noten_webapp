@@ -23,12 +23,13 @@ import { fuegeSchuelerHinzuFallsNeu } from '../schueler-utils.js';
 import { gibKlassennamenFrei } from '../klassennamen.js';
 import { legeEinladungAn } from '../einladungen.js';
 import { pruefeNotenschluesselWechsel, seedeTeilnehmerAusKlasse } from '../fach-teilnehmer.js';
+import { syncFach } from '../noten-sync.js';
 import { loescheKlasseMitSchuelerUebernahme } from '../klassenwechsel.js';
 import {
   istGueltigesSchuljahrFormat, sortiereSchuljahreAbsteigend, aktuellesStartjahr, parseSchuljahr,
 } from '../schuljahr-utils.js';
 import { BILDUNGSGAENGE } from '../spa-schema.js';
-import { TYPEN as NS_TYPEN, globalerSchluessel, vorgabeCsv, folgtGlobal, pruefeCsv, speichereGlobal, klassenZahlen, MAX_HINWEIS } from '../notenschluessel.js';
+import { protokolliereKlassenWechsel, TYPEN as NS_TYPEN, globalerSchluessel, vorgabeCsv, folgtGlobal, pruefeCsv, speichereGlobal, klassenZahlen, MAX_HINWEIS } from '../notenschluessel.js';
 import { seedeSpaFaecher } from '../spa-noten-service.js';
 import { auswertung as aktivitaetsAuswertung, ZEITRAEUME as AKTIVITAET_ZEITRAEUME, WOCHENTAGE } from '../aktivitaet.js';
 import { funktionenUebersicht, FUNKTIONEN, PROFILE, standardProfil, setzeStandardProfil } from '../funktionen.js';
@@ -283,6 +284,7 @@ export default async function adminRoutes(fastify) {
     return reply.viewEjs('admin/notenschluessel.ejs', {
       user: request.user, klasse, anzahlFaecher, bildungsgaenge: BILDUNGSGAENGE,
       folgtGlobal: folgtGlobal(klasse),
+      kursKonflikte: klasse.notenschluessel === 'SPA' ? [] : (() => { const p = pruefeNotenschluesselWechsel(klasse.id, klasse.notenschluessel === 'IHK' ? 'BG' : 'IHK'); return p.ok ? [] : p.konflikte; })(),
     });
   });
 
@@ -327,14 +329,31 @@ export default async function adminRoutes(fastify) {
     // Die Zahlen des Schlüssels stehen unter Admin → Notenschlüssel und gelten für alle Klassen. Eine früher
     // hinterlegte eigene Definition bleibt bis zum Zurücksetzen erhalten; beim Wechsel des Typs passt sie nicht mehr.
     const csv = request.body?.aktion === 'zuruecksetzen' || ns !== klasse.notenschluessel ? '' : (klasse.notenschluessel_csv || '');
+    // Die Administration kann den Schlüssel immer ändern. Betrifft der Wechsel klassenübergreifende Kurse (gemischte Schlüssel
+    // in einer Teilnehmerliste), muss sie das ausdrücklich bestätigen -- sonst würde sie es unbemerkt verursachen.
     const pruefung = pruefeNotenschluesselWechsel(klasse.id, ns);
-    if (!pruefung.ok) {
+    if (!pruefung.ok && ns !== klasse.notenschluessel && request.body?.trotzdem !== '1') {
       request.flash?.('error',
-        `Notenschlüssel-Wechsel nicht möglich, solange klassenübergreifende Kurse betroffen wären: ${pruefung.konflikte.join('; ')}. Erst die Teilnehmerlisten anpassen.`);
+        `Der Wechsel betrifft klassenübergreifende Kurse: ${pruefung.konflikte.join('; ')}. Dort würden Schüler/innen mit unterschiedlichen Schlüsseln gemischt. Zum Ändern bitte „Trotzdem ändern“ ankreuzen.`);
       return reply.redirect(`/admin/klassen/${klasse.id}/notenschluessel`);
     }
+    const wechsel = ns !== klasse.notenschluessel;
     getDb().prepare('UPDATE klassen SET notenschluessel = ?, notenschluessel_csv = ? WHERE id = ?')
       .run(ns, csv, klasse.id);
+    if (wechsel) {
+      const protokoll = protokolliereKlassenWechsel(klasse.id, klasse.notenschluessel, ns, request.user.id);
+      // Fächer mit eingeschaltetem automatischem Sync: den synchronisierten Stand (Klassenleitung) sofort mit dem neuen Schlüssel neu berechnen.
+      const syncs = getDb().prepare(`
+        SELECT m.fach_id, m.halbjahr, MIN(z.user_id) AS user_id FROM fach_sync_meta m
+        JOIN faecher f ON f.id = m.fach_id JOIN fach_zuweisungen z ON z.fach_id = f.id AND z.auto_sync = 1
+        WHERE f.klasse_id = ? GROUP BY m.fach_id, m.halbjahr
+      `).all(klasse.id);
+      for (const sy of syncs) { try { syncFach(sy.fach_id, sy.halbjahr, sy.user_id); } catch { /* wird beim nächsten Sync nachgeholt */ } }
+      request.flash?.('success',
+        `Notenschlüssel von ${klasse.notenschluessel} auf ${ns} geändert. Klausur- und Zusatzleistungsnoten wurden aus den Punkten neu berechnet; `
+        + `${protokoll.endnoten} direkt eingetragene Endnoten und ${protokoll.konferenznoten} Konferenznoten bleiben unverändert und sollten geprüft werden. `
+        + 'Die Lehrkräfte sehen einen Hinweis.');
+    }
     return reply.redirect(`/admin/klassen/${klasse.id}/notenschluessel`);
   });
 

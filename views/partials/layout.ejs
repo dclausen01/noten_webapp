@@ -163,6 +163,24 @@
     </div>
   <% }) %>
 <% } %>
+<% if (typeof klassenWechselHinweise !== 'undefined' && klassenWechselHinweise && klassenWechselHinweise.length) { %>
+  <% klassenWechselHinweise.forEach(function (h) { %>
+    <div class="flash flash-info ns-hinweis klassen-ns-hinweis">
+      <span>
+        Bei <%= h.kurs ? 'dem Kurs' : 'der Klasse' %> <strong><%= h.name %></strong> wurde der Notenschlüssel von <strong><%= h.von %></strong> auf <strong><%= h.nach %></strong> geändert (<%= formatZeitLokal(h.geaendertAt) %>).
+        Klausur- und Zusatzleistungsnoten wurden aus den Punkten neu berechnet. Bitte prüfen Sie die Umrechnung und korrigieren Sie sie bei Bedarf<% if (h.endnoten || h.konferenznoten) { %>:
+        <%= h.endnoten %> direkt eingetragene Endnote<%= h.endnoten === 1 ? '' : 'n' %><% if (h.konferenznoten) { %> und <%= h.konferenznoten %> Konferenznote<%= h.konferenznoten === 1 ? '' : 'n' %><% } %> stammen noch aus der alten Skala<% } %>.
+        Bereits synchronisierte Noten bitte erneut synchronisieren.
+      </span>
+      <form method="post" action="/notenschluessel/klasse-gelesen" class="ns-hinweis-form">
+        <input type="hidden" name="id" value="<%= h.id %>">
+        <input type="hidden" name="weiter" value="<%= typeof currentPath !== 'undefined' ? currentPath : '/start' %>">
+        <a class="btn" href="<%= h.link %>">Öffnen</a>
+        <button type="submit">Verstanden</button>
+      </form>
+    </div>
+  <% }) %>
+<% } %>
 <main class="container">
 <%- body %>
 </main>

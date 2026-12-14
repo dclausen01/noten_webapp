@@ -846,6 +846,26 @@ CREATE TABLE IF NOT EXISTS klassen_geloescht (
     PRIMARY KEY (klasse_id, user_id)
 );
 
+-- Wechsel des Schlüsseltyps einer Klasse/eines Kurses durch die Administration (IHK <-> BG): Lehrkräfte der Klasse bekommen einmalig
+-- einen Hinweis, die Umrechnung zu prüfen (klassen_ns_gelesen). endnoten/konferenznoten = zum Zeitpunkt der Änderung vorhandene,
+-- direkt eingetragene Werte, die nicht automatisch umgerechnet werden.
+CREATE TABLE IF NOT EXISTS klassen_ns_aenderungen (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    klasse_id INTEGER NOT NULL REFERENCES klassen(id) ON DELETE CASCADE,
+    von TEXT NOT NULL,
+    nach TEXT NOT NULL,
+    geaendert_at TEXT NOT NULL DEFAULT (datetime('now')),
+    geaendert_von_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    endnoten INTEGER NOT NULL DEFAULT 0,
+    konferenznoten INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS klassen_ns_gelesen (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    aenderung_id INTEGER NOT NULL REFERENCES klassen_ns_aenderungen(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, aenderung_id)
+);
+
 CREATE TABLE IF NOT EXISTS notenschluessel_gelesen (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     typ TEXT NOT NULL,

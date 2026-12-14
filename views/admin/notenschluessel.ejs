@@ -30,6 +30,18 @@
       <a href="/admin/notenschluessel">Admin → Notenschlüssel</a>. Pro Klasse wird nur der Typ festgelegt; die Verrechnung der
       Halbjahre stellt man je Fach ein (⚙ am Fach bzw. in der Klasse).
     </p>
+    <p class="hint">
+      <strong>Beim Wechsel IHK ↔ BG</strong> werden Klausur- und Zusatzleistungsnoten aus den Punkten sofort neu berechnet. Direkt eingetragene
+      Endnoten und Konferenznoten bleiben unverändert (alte Skala) und müssen von den Lehrkräften geprüft werden – sie bekommen dazu einen
+      Hinweis. Fächer mit automatischer Synchronisation werden gleich neu synchronisiert.
+    </p>
+    <% if (kursKonflikte && kursKonflikte.length) { %>
+      <p class="flash flash-info">
+        Der Wechsel betrifft klassenübergreifende Kurse (<%= kursKonflikte.join('; ') %>). Dort würden Schüler/innen mit unterschiedlichen
+        Schlüsseln gemischt.
+        <label><input type="checkbox" name="trotzdem" value="1"> Trotzdem ändern</label>
+      </p>
+    <% } %>
     <% if (!folgtGlobal) { %>
       <p class="flash flash-info">
         Diese Klasse hat noch eine <strong>eigene, abweichende Definition</strong> (früher hier hinterlegt) und folgt deshalb nicht dem

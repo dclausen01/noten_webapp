@@ -118,7 +118,7 @@ test('Admin kann den Notenschlüssel einer unbeteiligten Klasse nachträglich ko
   assert.equal(getDb().prepare('SELECT notenschluessel FROM klassen WHERE id = ?').get(klasseBId).notenschluessel, 'IHK');
 });
 
-test('Sobald ein klassenübergreifender Kurs existiert, wird ein inkompatibler Admin-Wechsel abgelehnt', async () => {
+test('Sobald ein klassenübergreifender Kurs existiert, braucht ein inkompatibler Admin-Wechsel eine ausdrückliche Bestätigung', async () => {
   const cara = getDb().prepare('SELECT id FROM schueler WHERE klasse_id = ?').get(klasseBId).id;
   await form(lehrerA, `/teacher/fach/${fachId}/teilnehmer/hinzufuegen`, { schueler_id: String(cara), halbjahr: '1. Halbjahr' });
   assert.ok(getDb().prepare('SELECT 1 FROM fach_teilnehmer WHERE fach_id = ? AND schueler_id = ?').get(fachId, cara));
@@ -129,7 +129,8 @@ test('Sobald ein klassenübergreifender Kurs existiert, wird ein inkompatibler A
   assert.equal(getDb().prepare('SELECT notenschluessel FROM klassen WHERE id = ?').get(klasseAId).notenschluessel, 'IHK',
     'Wechsel darf nicht angewendet werden, solange der Kurs eine fremde Teilnehmerin mit anderem Schlüssel hat');
   const seite = await (await admin(`/admin/klassen/${klasseAId}/notenschluessel`)).text();
-  assert.match(seite, /Notenschlüssel-Wechsel nicht möglich/);
+  assert.match(seite, /Der Wechsel betrifft klassenübergreifende Kurse/);
+  assert.match(seite, /name="trotzdem"/, 'Bestätigung „Trotzdem ändern“ wird angeboten');
 
   // Umgekehrte Richtung: Klasse B (Caras eigene Klasse) auf BG umstellen -> ebenfalls inkompatibel,
   // weil Cara an einem fremden (IHK-)Kurs teilnimmt.
@@ -146,6 +147,49 @@ test('Nach Entfernen aus dem Kurs ist der Admin-Wechsel wieder möglich', async 
   const r = await form(admin, `/admin/klassen/${klasseAId}/notenschluessel`, { notenschluessel: 'BG' });
   assert.equal(r.status, 302);
   assert.equal(getDb().prepare('SELECT notenschluessel FROM klassen WHERE id = ?').get(klasseAId).notenschluessel, 'BG');
+});
+
+test('Admin kann immer ändern: mit „Trotzdem ändern“ auch bei gemischten Kursen; Lehrkräfte bekommen einen Hinweis, bis sie ihn bestätigen', async () => {
+  // Beide Klassen IHK, Cara (10B) nimmt am Kurs in 10A teil, dazu eine direkt eingetragene Endnote (alte Skala).
+  getDb().prepare("UPDATE klassen SET notenschluessel = 'IHK' WHERE id IN (?, ?)").run(klasseAId, klasseBId);
+  const cara = getDb().prepare('SELECT id FROM schueler WHERE klasse_id = ?').get(klasseBId).id;
+  await form(lehrerA, `/teacher/fach/${fachId}/teilnehmer/hinzufuegen`, { schueler_id: String(cara), halbjahr: '1. Halbjahr' });
+  getDb().prepare("INSERT INTO halbjahr_endnoten (fach_id, schueler_id, halbjahr, note) VALUES (?, ?, '1. Halbjahr', 5)").run(fachId, cara);
+
+  const ohne = await form(admin, `/admin/klassen/${klasseAId}/notenschluessel`, { notenschluessel: 'BG' });
+  assert.equal(ohne.status, 302);
+  assert.equal(getDb().prepare('SELECT notenschluessel FROM klassen WHERE id = ?').get(klasseAId).notenschluessel, 'IHK', 'ohne Bestätigung nicht');
+  const mit = await form(admin, `/admin/klassen/${klasseAId}/notenschluessel`, { notenschluessel: 'BG', trotzdem: '1' });
+  assert.equal(mit.status, 302);
+  assert.equal(getDb().prepare('SELECT notenschluessel FROM klassen WHERE id = ?').get(klasseAId).notenschluessel, 'BG', 'mit Bestätigung immer');
+
+  const aend = getDb().prepare('SELECT * FROM klassen_ns_aenderungen WHERE klasse_id = ? ORDER BY id DESC').get(klasseAId);
+  assert.equal(aend.von, 'IHK');
+  assert.equal(aend.nach, 'BG');
+  assert.equal(aend.endnoten, 1, 'die direkt eingetragene Endnote (alte Skala) wird gezählt');
+
+  const hinweis = (html, name) => new RegExp(`Bei der Klasse <strong>${name}</strong> wurde der Notenschlüssel von <strong>IHK</strong> auf <strong>BG</strong> geändert`).test(html);
+  const seiteA = await (await lehrerA('/teacher')).text();
+  assert.ok(hinweis(seiteA, '10A'), 'Lehrkraft der Klasse sieht den Hinweis');
+  assert.match(seiteA, /Bitte prüfen Sie die Umrechnung und korrigieren Sie sie bei Bedarf/);
+  assert.match(seiteA, /1 direkt eingetragene Endnote stammen noch aus der alten Skala/);
+  const seiteB = await (await lehrerB('/teacher')).text();
+  assert.ok(!hinweis(seiteB, '10A'), 'Lehrkraft ohne Bezug zur Klasse sieht ihn nicht');
+  assert.ok(!hinweis(await (await admin('/teacher')).text(), '10A'), 'Admin braucht keinen Hinweis');
+
+  // Der Wechsel aus dem vorigen Test (ebenfalls IHK -> BG) ist noch offen und mit in diesem einen Hinweis zusammengefasst.
+  assert.equal((seiteA.match(/Bei der Klasse <strong>10A<\/strong>/g) || []).length, 1, 'ein zusammengefasster Hinweis je Klasse');
+  const formId = /name="id" value="([\d,]+)"/.exec(seiteA)[1];
+  assert.match(formId, /,/, 'bestätigt alle zugehörigen Wechsel');
+  await form(lehrerA, '/notenschluessel/klasse-gelesen', { id: formId, weiter: '/teacher' });
+  assert.ok(!hinweis(await (await lehrerA('/teacher')).text(), '10A'), 'nach „Verstanden“ weg');
+});
+
+test('Admin: Notenschlüssel-Link auf der Klassenseite, für Lehrkräfte nicht', async () => {
+  const seite = await (await admin(`/teacher/klassen/${klasseAId}`)).text();
+  assert.match(seite, new RegExp(`href="/admin/klassen/${klasseAId}/notenschluessel"[^>]*>🔑 Notenschlüssel ändern \\(Admin\\)`));
+  const lehrer = await (await lehrerA(`/teacher/klassen/${klasseAId}`)).text();
+  assert.doesNotMatch(lehrer, /Notenschlüssel ändern \(Admin\)/);
 });
 
 test.after(async () => {

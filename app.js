@@ -40,7 +40,7 @@ import notenschluesselRoutes from './src/routes/notenschluessel.js';
 import hilfeRoutes from './src/routes/hilfe.js';
 import apiV1Routes from './src/routes/api-v1.js';
 import apiSchluesselRoutes from './src/routes/api-schluessel.js';
-import { hinweiseFuer as notenschluesselHinweiseFuer } from './src/notenschluessel.js';
+import { hinweiseFuer as notenschluesselHinweiseFuer, klassenWechselHinweiseFuer } from './src/notenschluessel.js';
 import { aktuellesSchuljahrBezeichnung, pruefeSchuljahrEinmalProTag } from './src/schuljahre-auto.js';
 import { pruefePapierkorbEinmalProTag } from './src/papierkorb.js';
 import { starteBackupPlaner } from './src/backup/backup.js';
@@ -244,9 +244,11 @@ export async function buildApp(opts = {}) {
     reply.locals.kalenderUrl = ssoConfig().kalenderUrl || null;
     // Hinweis "Notenschlüssel wurde geändert" (Banner im Layout), solange die Person ihn nicht angesehen/bestätigt hat.
     reply.locals.notenschluesselHinweise = [];
+    reply.locals.klassenWechselHinweise = [];
     reply.locals.currentPath = request.url.split('#')[0];
     if (request.user && request.method === 'GET' && !request.url.startsWith('/static')) {
       try { reply.locals.notenschluesselHinweise = notenschluesselHinweiseFuer(request.user); } catch { /* Hinweis ist optional */ }
+      try { reply.locals.klassenWechselHinweise = klassenWechselHinweiseFuer(request.user); } catch { /* Hinweis ist optional */ }
     }
     // Embed-Modus: laeuft diese Seite in einem <iframe> (z. B. im
     // Lehrerkalender)? Erkennung ueber den Fetch-Metadata-Header
