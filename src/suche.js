@@ -18,7 +18,7 @@ export const AKTIONEN = [
     schlagworte: ['meine klassen', 'klasseneinstellungen', 'klassen', 'schüler', 'schueler', 'personen', 'hinzufügen', 'csv', 'import', 'namen', 'umbenennen', 'fach anlegen', 'fächer', 'einschulungsjahr', 'laufzeit', 'versetzen', 'abgang'] },
   { id: 'sitzplan', symbol: '🪑', titel: 'Sitzpläne', text: 'Sitzordnung je Raum zeichnen und teilen', href: '/teacher/sitzplaene', rolle: 'lehrkraft', funktion: 'sitzplan',
     schlagworte: ['sitzplan', 'sitzordnung', 'raum', 'platz'] },
-  { id: 'notenbesprechung', symbol: '🗣', titel: 'Notenbesprechung', text: 'Person für Person die Noten besprechen (Fach öffnen, ☰-Menü)', href: '/teacher', rolle: 'lehrkraft', funktion: 'notenbesprechung',
+  { id: 'notenbesprechung', symbol: '🗣', titel: 'Notenbesprechung', text: 'Person für Person die Noten besprechen (Fach öffnen, ☰-Menü)', href: '/teacher', rolle: 'lehrkraft',
     schlagworte: ['besprechung', 'würfeln', 'zufällig', 'gespräch', 'notenbesprechung'] },
   { id: 'statistik', symbol: '📊', titel: 'Klausur-Statistik', text: 'Welche Aufgaben waren zu schwer oder zu leicht? (Fach → Schriftliche Leistung → Statistik)', href: '/teacher', rolle: 'lehrkraft', funktion: 'statistik',
     schlagworte: ['statistik', 'auswertung', 'aufgabenanalyse', 'schwierigkeit', 'trennschärfe', 'lösungsgrad', 'zu schwer', 'zu leicht'] },

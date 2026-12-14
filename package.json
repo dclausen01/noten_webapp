@@ -1,6 +1,6 @@
 {
   "name": "noten-webapp",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "releaseDate": "2026-12-14",
   "private": true,
   "description": "Multi-User-Notenverwaltung als Single-Process-Node.js-App, deploybar via Plesk Node.js-Support ohne Reverse-Proxy.",

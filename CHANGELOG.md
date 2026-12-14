@@ -6,6 +6,12 @@ Versionsnummer (`package.json`: `version`) und Release-Datum
 `0.36.0` laufend bei jedem Versionssprung um einen Eintrag ergänzt -- ältere
 Versionen sind hier nicht rückwirkend erfasst.
 
+## 1.18.0 - 2026-12-14
+
+### Notenbesprechung für alle Lehrkräfte
+
+- Die **Notenbesprechung** ist keine abschaltbare Funktion mehr: Alle Lehrkräfte sehen **🗣 Notenbesprechung starten** (und den Würfel) im Menü ☰ ihrer Fächer, auch mit dem Profil „Nur Klassen und Noten“. Zuvor war sie dort ausgeblendet. Der Eintrag ist aus „Meine Funktionen“ entfallen, das Profil „Klassenleitung“ enthält sie nicht mehr extra, und die Suche findet sie immer.
+
 ## 1.17.0 - 2026-12-14
 
 ### CSV-Export der Halbjahresübersicht

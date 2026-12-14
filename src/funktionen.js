@@ -6,7 +6,7 @@
  * Hilfe, Lesezeichen) und die Rechte ändern sich nicht. Solange eine Person noch kein Profil gewählt hat (`profil` ist null),
  * ist alles sichtbar – so ändert sich für bestehende Konten nichts, bis sie selbst wählen.
  *
- * Automatisch sichtbar (ohne Schalter): „Klassenleitung“, sobald man als Klassenleitung eingetragen ist; „Synchronisation“ an
+ * Immer sichtbar (ohne Schalter): die Notenbesprechung an allen eigenen Fächern. Automatisch sichtbar: „Klassenleitung“, sobald man als Klassenleitung eingetragen ist; „Synchronisation“ an
  * Fächern von Klassen, die eine Klassenleitung haben.
  */
 
@@ -14,7 +14,6 @@ import { getDb } from './db.js';
 
 export const FUNKTIONEN = [
   { id: 'sitzplan', symbol: '🪑', titel: 'Sitzpläne', text: 'Sitzordnung je Raum zeichnen und mit anderen Lehrkräften der Klasse teilen.' },
-  { id: 'notenbesprechung', symbol: '🗣', titel: 'Notenbesprechung', text: 'Person für Person die Noten besprechen, auch in zufälliger Reihenfolge, mit Notizen.' },
   { id: 'statistik', symbol: '📊', titel: 'Klausur-Statistik', text: 'Zeigt je Klausur, welche Aufgaben zu schwer oder zu leicht waren.' },
   { id: 'favoriten', symbol: '★', titel: 'Favoriten', text: 'Fächer in der Noteneingabe mit einem Stern oben anpinnen.' },
   { id: 'klassenleitung', symbol: '🧑‍🏫', titel: 'Klassenleitung', text: 'Notenkonferenz, Zeugnisse und Fehlzeiten. Erscheint von selbst, sobald du als Klassenleitung eingetragen bist.' },
@@ -25,7 +24,7 @@ export const FUNKTION_IDS = FUNKTIONEN.map((f) => f.id);
 
 export const PROFILE = {
   einfach: { titel: 'Nur Klassen und Noten', text: 'Klassen anlegen, Schüler/innen eintragen, Noten eingeben – sonst nichts.', funktionen: [] },
-  klassenleitung: { titel: 'Klassenleitung', text: 'Zusätzlich Notenbesprechung, Synchronisation, Statistik und die Klassenleitungs-Seiten.', funktionen: ['klassenleitung', 'notenbesprechung', 'synchronisation', 'statistik'] },
+  klassenleitung: { titel: 'Klassenleitung', text: 'Zusätzlich Synchronisation, Statistik und die Klassenleitungs-Seiten.', funktionen: ['klassenleitung', 'synchronisation', 'statistik'] },
   alles: { titel: 'Alles anzeigen', text: 'Alle Funktionen sind sichtbar.', funktionen: FUNKTION_IDS },
 };
 

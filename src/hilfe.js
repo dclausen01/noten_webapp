@@ -537,11 +537,11 @@ export const ARTIKEL = [
   },
   {
     slug: 'funktionen', kategorie: 'mehr', titel: 'Meine Funktionen: nur sehen, was du brauchst',
-    kurz: 'Startprofil wählen und Funktionen wie Sitzpläne, Notenbesprechung oder Statistik ein- und ausschalten.',
-    schlagworte: ['funktionen', 'profil', 'einfach', 'ausblenden', 'einblenden', 'sitzplan', 'sitzpläne', 'notenbesprechung', 'statistik', 'favoriten', 'api', 'klassenleitung', 'synchronisation', 'übersichtlich', 'menü', 'einschalten', 'ausschalten'],
+    kurz: 'Startprofil wählen und Funktionen wie Sitzpläne oder Statistik ein- und ausschalten.',
+    schlagworte: ['funktionen', 'profil', 'einfach', 'ausblenden', 'einblenden', 'sitzplan', 'sitzpläne', 'statistik', 'favoriten', 'api', 'klassenleitung', 'synchronisation', 'übersichtlich', 'menü', 'einschalten', 'ausschalten'],
     abschnitte: [
       { titel: 'Startprofil', absaetze: [
-        'Beim ersten Anmelden fragt die Startseite, wie du die App nutzen möchtest: **Nur Klassen und Noten** (Klassen anlegen, Schüler/innen eintragen, Noten eingeben – sonst nichts), **Klassenleitung** (zusätzlich Notenbesprechung, Synchronisation, Statistik und die Klassenleitungs-Seiten) oder **Alles anzeigen**. Bis du gewählt hast, siehst du alles.',
+        'Beim ersten Anmelden fragt die Startseite, wie du die App nutzen möchtest: **Nur Klassen und Noten** (Klassen anlegen, Schüler/innen eintragen, Noten eingeben – sonst nichts), **Klassenleitung** (zusätzlich Synchronisation, Statistik und die Klassenleitungs-Seiten) oder **Alles anzeigen**. Bis du gewählt hast, siehst du alles.',
       ] },
       { titel: 'Einzelne Funktionen ein- und ausschalten', schritte: [
         'Im Menü **☰ → ⚙ Meine Funktionen** öffnen.',

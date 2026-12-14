@@ -83,9 +83,10 @@ test('Profil „Nur Klassen und Noten“: Sitzpläne, Klassenleitung, API, Stern
   assert.doesNotMatch(start, /href="\/konto\/api"/);
   assert.match(start, /href="\/konto\/funktionen"/, 'Meine Funktionen bleibt erreichbar');
   assert.match(start, /href="\/feedback"/);
-  // Fachseite: kein Sitzplan/Notenbesprechung im Menü, keine Statistik, Synchronisation nur mit Klassenleitung
+  // Fachseite: kein Sitzplan im Menü, keine Statistik, Synchronisation nur mit Klassenleitung; die Notenbesprechung bleibt für alle Lehrkräfte da
   const fach = await text(ben(`/teacher/fach/${fachId}`));
-  assert.doesNotMatch(fach, /Sitzplan<\/a>|Notenbesprechung starten/);
+  assert.doesNotMatch(fach, /Sitzplan<\/a>/);
+  assert.match(fach, /Notenbesprechung starten/, 'Notenbesprechung ist keine abschaltbare Funktion mehr');
   assert.doesNotMatch(fach, /data-statistik-schalter/);
   assert.doesNotMatch(fach, /data-dialog="sync-dialog"|id="sync-dialog"/, 'Klasse ohne Klassenleitung: keine Synchronisation');
   // Noteneingabe: keine Sterne

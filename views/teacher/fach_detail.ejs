@@ -16,7 +16,7 @@
 <%
   var kopfEintraege = [];
   if (!fach.ist_kurs && (!funktionen || funktionen.sitzplan)) kopfEintraege.push({ href: '/teacher/klassen/' + fach.klasse_id + '/sitzplan', text: '🪑 Sitzplan' });
-  if (schueler.length && (!funktionen || funktionen.notenbesprechung)) {
+  if (schueler.length) {
     kopfEintraege.push({ href: '/teacher/fach/' + fach.id + '/besprechung/' + schueler[0].id + '?hj=' + encodeURIComponent(halbjahr), text: '🗣 Notenbesprechung starten' });
     kopfEintraege.push({ form: { action: '/teacher/fach/' + fach.id + '/besprechung/wuerfeln', felder: [['hj', halbjahr]] }, text: '🎲 Zufällig starten', name: 'aktion', value: 'neu', title: 'Notenbesprechung mit zufälliger Reihenfolge starten (jede Person kommt einmal dran)' });
   }
