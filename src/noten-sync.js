@@ -10,6 +10,7 @@
  */
 
 import { getDb } from './db.js';
+import { FEHLZEIT_TYPEN } from './grade-calc.js';
 import { berechneGesamtnoten, ladeFaecherFuerKlassenleitung } from './noten-service.js';
 import { ladeSperrenFuerKlasse } from './noten-sperre.js';
 import { fachGiltInHalbjahr, verrechnungsProzent, halbjahrNr, halbjahrText, klassenLaufzeit } from './klassen-jahre.js';
@@ -172,11 +173,27 @@ export function ladeHalbjahresuebersicht(klasse, halbjahr) {
     notizenNachSchueler.get(n.schueler_id).push(n);
   }
 
+  // Fehlzeiten des Halbjahres je Person (Stunden je Art und gesamt; bei zwei Schulen beide Schulen zusammen,
+  // wie die Summe im Reiter „Fehlzeiten“), damit alle Daten für die Übertragung in ein anderes System auf einmal sichtbar sind.
+  const fehlzeiten = new Map(schueler.map((s) => [s.id, { gesamt: 0, ...Object.fromEntries(FEHLZEIT_TYPEN.map((t) => [t, 0])) }]));
+  if (schueler.length) {
+    const ids = schueler.map((s) => s.id);
+    const platz = ids.map(() => '?').join(',');
+    const tabellen = klasse.zwei_schulen ? ['fehlzeiten', 'fehlzeiten_schule2'] : ['fehlzeiten'];
+    for (const tabelle of tabellen) {
+      for (const r of db.prepare(`SELECT schueler_id, typ, stunden FROM ${tabelle} WHERE halbjahr = ? AND schueler_id IN (${platz})`).all(halbjahr, ...ids)) {
+        const f = fehlzeiten.get(r.schueler_id);
+        if (f && FEHLZEIT_TYPEN.includes(r.typ)) f[r.typ] += Number(r.stunden) || 0;
+      }
+    }
+    for (const f of fehlzeiten.values()) f.gesamt = FEHLZEIT_TYPEN.reduce((a, t) => a + f[t], 0);
+  }
+
   const zeilen = schueler.map((s) => {
     const noten = faecher.map((f) => stand.get(s.id)?.get(f.id) ?? { note: null, ueberschrieben: false });
     const vorhanden = noten.map((n) => n.note).filter((n) => n !== null && n !== undefined);
     const schnitt = vorhanden.length ? vorhanden.reduce((a, b) => a + b, 0) / vorhanden.length : null;
-    return { schueler: s, noten, schnitt, notizen: notizenNachSchueler.get(s.id) || [] };
+    return { schueler: s, noten, schnitt, fehlzeiten: fehlzeiten.get(s.id), notizen: notizenNachSchueler.get(s.id) || [] };
   });
 
   return { faecher, zeilen, syncMeta, sperren: ladeSperrenFuerKlasse(klasse.id, halbjahr) };

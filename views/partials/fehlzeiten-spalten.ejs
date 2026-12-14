@@ -1,0 +1,4 @@
+<%#
+  Spaltenüberschriften der Fehlzeiten des Halbjahres in der Halbjahresübersicht (Stunden); die Zellen stehen in den Tabellen selbst.
+%>
+<% [['entschuldigt', 'entschuldigt'], ['unentschuldigt', 'unentschuldigt'], ['betrieblich', 'betrieblich'], ['gesamt', 'Fehlzeiten gesamt']].forEach(function(sp) { %><th class="fz-spalte" title="Fehlstunden im Halbjahr (<%= sp[0] === 'gesamt' ? 'Summe aller Arten' : sp[1] %>)"><%= sp[1] %> <small>(h)</small></th><% }); %>

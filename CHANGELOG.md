@@ -6,6 +6,12 @@ Versionsnummer (`package.json`: `version`) und Release-Datum
 `0.36.0` laufend bei jedem Versionssprung um einen Eintrag ergänzt -- ältere
 Versionen sind hier nicht rückwirkend erfasst.
 
+## 1.16.0 - 2026-12-14
+
+### Fehlzeiten in der Halbjahresübersicht
+
+- Die **Halbjahresübersicht** der Klassenleitung (eigene Seite und Reiter in der Klassenleitung) zeigt jetzt je Person die **Fehlzeiten des Halbjahres** in Stunden: entschuldigt, unentschuldigt, betrieblich und **Fehlzeiten gesamt**. Bei Klassen mit zwei Schulen ist es die Summe beider Schulen. So sind Noten und Fehlzeiten für die Übertragung in ein anderes System auf einmal sichtbar.
+
 ## 1.15.0 - 2026-12-10
 
 ### Klausuren wie die Unterrichtsleistung darstellen, Einteilung einklappbar

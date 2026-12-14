@@ -38,6 +38,7 @@
           </th>
         <% }); %>
         <th>Ø Notenschnitt</th>
+        <%- await include('../partials/fehlzeiten-spalten', {}) %>
         <th>Status</th>
         <th>Notizen</th>
         <th>Konferenz</th>
@@ -54,6 +55,7 @@
             </td>
           <% }); %>
           <td><strong><%= z.schnitt === null ? '–' : formatNote(z.schnitt) %></strong></td>
+          <% ['entschuldigt', 'unentschuldigt', 'betrieblich', 'gesamt'].forEach(function(t) { var h = Math.round((Number(z.fehlzeiten[t]) || 0) * 10) / 10; %><td class="fz-spalte<%= t === 'gesamt' ? ' fz-gesamt' : '' %>"><% if (t === 'gesamt') { %><strong><%= String(h).replace('.', ',') %></strong><% } else { %><%= String(h).replace('.', ',') %><% } %></td><% }); %>
           <td>
             <% var sperre = sperren.get(z.schueler.id); %>
             <% if (sperre) { %>
