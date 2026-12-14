@@ -32,6 +32,7 @@ import { unterfaecherAlsText, speichereFachEinstellungen } from '../fach-einstel
 import {
   ladeFachMitUmfeld, getNotenschluesselCsv, ladeNotenuebersicht, ladeFaecherFuerSchueler, ladeFaecherFuerKlassenleitung, unterfaecherDesHalbjahrs,
 } from '../noten-service.js';
+import { baueHalbjahresuebersichtCsv } from '../export-halbjahresuebersicht.js';
 import { syncFach, syncPerson, syncFallsAutoAktiv, holeSyncMeta, ladeHalbjahresuebersicht } from '../noten-sync.js';
 import {
   ladeAbschlussnoten,
@@ -1898,6 +1899,24 @@ export default async function teacherRoutes(fastify) {
     return reply.viewEjs('teacher/klasse_uebersicht.ejs', {
       user: request.user, klasse, halbjahr, HALBJAHRE: halbjahreFuerKlasse(klasse.id), HALBJAHR_SCHULJAHR: halbjahrSchuljahrMap(klasse.id), faecher, zeilen, syncMeta, sperren,
     });
+  });
+
+  // CSV der Halbjahresübersicht (gleiche Berechtigung und gleicher Inhalt wie die Bildschirmansicht: synchronisierter Stand).
+  fastify.get('/klassen/:id/uebersicht.csv', async (request, reply) => {
+    const klasse = getDb().prepare(`
+      SELECT k.*, s.bezeichnung AS schuljahr_bezeichnung
+      FROM klassen k JOIN schuljahre s ON s.id = k.schuljahr_id WHERE k.id = ?
+    `).get(request.params.id);
+    if (!klasse) return reply.code(404).viewEjs('error.ejs', { code: 404, message: 'Klasse nicht gefunden.' });
+    if (!userIstKlassenlehrer(request.user, klasse.id)) {
+      return reply.code(403).viewEjs('error.ejs', { code: 403, message: 'Nur die Klassenleitung oder der Admin haben Zugriff auf die Übersicht.' });
+    }
+    const halbjahr = halbjahrFuerKlasseId(klasse.id, request.query?.hj);
+    const dateiname = `Halbjahresuebersicht_${klasse.schuljahr_bezeichnung}_${klasse.name}_${halbjahr}.csv`.replace(/[^\w.-]/g, '_');
+    return reply
+      .header('Content-Type', 'text/csv; charset=utf-8')
+      .header('Content-Disposition', `attachment; filename="${dateiname}"`)
+      .send(baueHalbjahresuebersichtCsv(klasse, halbjahr));
   });
 
   // ---------- Zeugnisübersicht für SPA-Klassen (Klassenleitung/Admin) ----------

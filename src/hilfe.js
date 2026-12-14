@@ -374,12 +374,13 @@ export const ARTIKEL = [
   {
     slug: 'halbjahresuebersicht', kategorie: 'leitung', titel: 'Halbjahresübersicht und Synchronisation prüfen',
     kurz: 'Die synchronisierten Noten aller Fächer, Notenschnitt, Status, Notizen – und was „noch nie synchronisiert“ bedeutet.',
-    schlagworte: ['halbjahresübersicht', 'sync', 'synchronisiert', 'noch nie synchronisiert', 'notenschnitt', 'durchschnitt', 'fehlzeiten', 'fehlstunden', 'status', 'notizen', 'fächer ohne lehrkraft', 'löschen', 'zusammensetzung'],
+    schlagworte: ['halbjahresübersicht', 'sync', 'synchronisiert', 'noch nie synchronisiert', 'notenschnitt', 'durchschnitt', 'fehlzeiten', 'fehlstunden', 'csv', 'export', 'status', 'notizen', 'fächer ohne lehrkraft', 'löschen', 'zusammensetzung'],
     bilder: [{ datei: 'leitung-halbjahr', text: 'Halbjahresübersicht mit Sync-Stand je Fach' }],
     abschnitte: [
       { titel: 'Die Tabelle', absaetze: [
         'Im Reiter **Halbjahresübersicht** (Halbjahr oben wählen) steht je Fach eine Spalte mit der **Lehrkraft** und dem Zeitpunkt der **letzten Synchronisation**. Daneben siehst du den **Ø Notenschnitt** der Person, den **Status** (🔒 gesperrt, ggf. mit Entsperr-Anfrage), die **Notizen** und den Knopf **Konferenz → Öffnen**.',
         'Rechts neben dem Notenschnitt stehen die **Fehlzeiten des Halbjahres** je Person (in Stunden): **entschuldigt**, **unentschuldigt**, **betrieblich** und **Fehlzeiten gesamt**. Bei Klassen mit zwei Schulen ist es die Summe beider Schulen. Eingetragen werden sie im Reiter **Fehlzeiten**; so hast du alle Daten für die Übertragung in ein anderes System auf einen Blick.',
+        'Mit **⬇ CSV-Export** oben lädst du die Übersicht des gewählten Halbjahres als Datei herunter (eine Zeile je Person: Noten je Fach, Ø Notenschnitt, Fehlzeiten, Status; Excel-tauglich mit Semikolon und Dezimalkomma). Sie enthält denselben synchronisierten Stand wie die Tabelle, nie die Live-Noten der Fachlehrkräfte.',
         'Eine Spalte mit **„noch nie synchronisiert“** heißt: Die Fachlehrkraft hat diesen Stand noch nicht freigegeben. Bitte sie, auf **Jetzt synchronisieren** zu klicken oder den Haken **automatisch synchronisieren** zu setzen.',
         'Ein 🎓 hinter einer Note kennzeichnet eine **Konferenznote** (Entscheidung der Notenkonferenz).',
       ] },

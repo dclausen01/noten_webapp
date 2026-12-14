@@ -4,6 +4,7 @@
   <% if (zeilen.length) { %>
     <a class="btn" href="/teacher/klassen/<%= klasse.id %>/konferenz/<%= zeilen[0].schueler.id %>?hj=<%= encodeURIComponent(halbjahr) %>">🎓 Konferenzmodus starten</a>
   <% } %>
+  <a class="btn" href="/teacher/klassen/<%= klasse.id %>/uebersicht.csv?hj=<%= encodeURIComponent(halbjahr) %>" title="Noten und Fehlzeiten dieses Halbjahres als CSV (Excel)">⬇ CSV-Export</a>
 </p>
 
 <div class="hj-tabs">

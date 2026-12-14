@@ -79,3 +79,35 @@ test('Anderes Halbjahr getrennt; bei zwei Schulen die Summe beider Schulen', asy
   const a = await (await req(`/teacher/klassen/${kid}/uebersicht?hj=${encodeURIComponent(HJ)}`)).text();
   assert.deepEqual(zellen(zeile(a, 'Adler')), ['20', '4,5', '0', '24,5']);
 });
+
+test('CSV-Export der Halbjahresübersicht: Kopf, Zeilen, Fehlzeiten, Dezimalkomma, Schutz', async () => {
+  const r = await req(`/teacher/klassen/${kid}/uebersicht.csv?hj=${encodeURIComponent(HJ)}`);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /text\/csv/);
+  assert.match(r.headers.get('content-disposition'), /attachment; filename="Halbjahresuebersicht_2025_26_9B_1\._Halbjahr\.csv"/);
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  assert.deepEqual(Array.from(bytes.slice(0, 3)), [0xef, 0xbb, 0xbf], 'UTF-8 mit BOM für Excel');
+  const text = new TextDecoder('utf-8', { ignoreBOM: false }).decode(bytes);
+  const zeilen = text.trim().split('\n');
+  assert.equal(zeilen[0].replace('\ufeff', ''), 'Schuljahr;Klasse;Halbjahr;Nachname;Vorname;Deutsch;Ø Notenschnitt;Fehlzeiten entschuldigt (h);Fehlzeiten unentschuldigt (h);Fehlzeiten betrieblich (h);Fehlzeiten gesamt (h);Status');
+  assert.equal(zeilen[1], '2025/26;9B;1. Halbjahr;Adler;Anna;;;20;4,5;0;24,5;');
+  assert.equal(zeilen[2], '2025/26;9B;1. Halbjahr;Berg;Ben;;;0;0;0;0;');
+  // Anzeige-Link in beiden Ansichten
+  const a = await (await req(`/teacher/klassen/${kid}/uebersicht?hj=${encodeURIComponent(HJ)}`)).text();
+  assert.match(a, /href="\/teacher\/klassen\/\d+\/uebersicht\.csv\?hj=1\.%20Halbjahr"[^>]*>⬇ CSV-Export/);
+  const b = await (await req(`/klassenlehrer/klasse/${kid}?hj=${encodeURIComponent(HJ)}`)).text();
+  assert.match(b, /uebersicht\.csv\?hj=1\.%20Halbjahr"[^>]*>⬇ CSV-Export/);
+  // ohne Anmeldung kein Zugriff
+  const anon = await fetch(`${base}/teacher/klassen/${kid}/uebersicht.csv`, { redirect: 'manual' });
+  assert.notEqual(anon.status, 200);
+});
+
+test('csvZelle: Trennzeichen, Anführungszeichen und Formel-Schutz', async () => {
+  const { csvZelle } = await import('../src/export-halbjahresuebersicht.js');
+  assert.equal(csvZelle('a;b'), '"a;b"');
+  assert.equal(csvZelle('sag "hi"'), '"sag ""hi"""');
+  assert.equal(csvZelle('=SUMME(A1)'), "'=SUMME(A1)");
+  assert.equal(csvZelle('@x'), "'@x");
+  assert.equal(csvZelle('-3,5'), '-3,5');
+  assert.equal(csvZelle(null), '');
+});

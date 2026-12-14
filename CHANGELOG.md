@@ -6,6 +6,12 @@ Versionsnummer (`package.json`: `version`) und Release-Datum
 `0.36.0` laufend bei jedem Versionssprung um einen Eintrag ergänzt -- ältere
 Versionen sind hier nicht rückwirkend erfasst.
 
+## 1.17.0 - 2026-12-14
+
+### CSV-Export der Halbjahresübersicht
+
+- Neuer Knopf **⬇ CSV-Export** in der Halbjahresübersicht (eigene Seite und Reiter der Klassenleitung): eine Zeile je Person mit Schuljahr, Klasse, Halbjahr, Name, der Note je Fach, Ø Notenschnitt, den Fehlzeiten (entschuldigt, unentschuldigt, betrieblich, gesamt) und dem Status. Excel-tauglich (UTF-8, Semikolon, Dezimalkomma). Inhalt und Berechtigung wie die Bildschirmansicht: nur die Klassenleitung bzw. der Admin, und nur der synchronisierte Stand, nie die Live-Noten. Zellen, die wie eine Excel-Formel beginnen, werden entschärft.
+
 ## 1.16.0 - 2026-12-14
 
 ### Fehlzeiten in der Halbjahresübersicht
