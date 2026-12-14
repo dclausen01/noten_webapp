@@ -14,6 +14,15 @@ Versionen sind hier nicht rückwirkend erfasst.
 - **Hinweis für die Lehrkräfte:** Wer an der Klasse bzw. dem Kurs beteiligt ist, sieht oben eine Meldung „Bei der Klasse … wurde der Notenschlüssel von … auf … geändert“ mit der Bitte, die Umrechnung zu prüfen und bei Bedarf zu korrigieren; sie nennt, wie viele direkt eingetragene Endnoten und Konferenznoten noch aus der alten Skala stammen, und bleibt bis „Verstanden“ stehen (mehrere Wechsel derselben Klasse werden zusammengefasst).
 - Klausur- und Zusatzleistungsnoten werden aus den Punkten sofort neu berechnet; Fächer mit automatischem Sync werden gleich neu synchronisiert. Direkt eingetragene Endnoten werden bewusst **nicht** automatisch umgerechnet. Hilfe ergänzt.
 
+## 1.20.0 - 2026-12-14
+
+### Beratungszettel zur mündlichen Prüfung (SPA)
+
+- Neuer Knopf **🖨️ Beratungszettel mündliche Prüfung** in der Zeugnisübersicht einer SPA-Klasse: das amtliche Formular „Notenbekanntgabe und Erklärung des Prüflings zur mündlichen Prüfung“ als Word-Dokument, **ein Blatt je Prüfling** (drei Seiten, Seitenzählung je Blatt neu bei 1). Gefüllt werden Name, Klasse, je Fach die **Vornote** aus den Zeugnispositionen und die Note der **schriftlichen Prüfung** aus dem Prüfungsblock — beides aus derselben Berechnung wie das Abschlusszeugnis, keine zweite Rechenlogik. „mündlich“ und „Abschl.“ bleiben leer (entstehen erst nach der Prüfung); „Aktuell“ bleibt ebenfalls unbesetzt.
+- **Nur SPA und nur Klassenleitung:** die Route antwortet für IHK/BG-Klassen mit 404 und für Lehrkräfte ohne Klassenleitung mit 403; der Knopf ist an derselben Bedingung ausgeblendet. Dafür neu: `src/beratungszettel.js`, Vorlage `assets/beratungszettel-vorlage.docx` (Platzhalter im amtlichen Formular), neue Abhängigkeit `jszip` (DOCX lesen/schreiben).
+- Die Fachtabelle des Formulars wird über den **WinSchool-Code** in der Kopfzelle (`BFSDE`, `SA21`, …) und die Zeilenbeschriftung adressiert, nicht über Spaltennummern — eine geänderte Spaltenreihenfolge im Formular ändert die Zuordnung nicht. Die Fußzeile zeigt die Seitenzahl **je Blatt** (`1/3`) statt über das ganze Dokument zu zählen.
+
+
 ## 1.18.0 - 2026-12-14
 
 ### Notenbesprechung für alle Lehrkräfte

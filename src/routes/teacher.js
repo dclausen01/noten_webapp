@@ -71,6 +71,7 @@ import {
 import {
   zeugnisMitQuellen, ladeQuellenSeite, speichereQuellenAuswahl, loescheQuellenAuswahl,
 } from '../spa-zeugnis-quellen.js';
+import { beratungszettelDocx } from '../beratungszettel.js';
 import { leistungsZiel, setzeLeistungsZiel, spaTendenz, spaTendenzAusNote } from '../spa-leistung.js';
 import { ladeEinstellung } from '../einstellungen.js';
 import { speichereSpaFeld } from '../spa-eingabe.js';
@@ -1943,7 +1944,54 @@ export default async function teacherRoutes(fastify) {
     const zeilen = zeugnisMitQuellen(getDb(), klasse, halbjahr);
     return reply.viewEjs('teacher/klasse_zeugnis_spa.ejs', {
       user: request.user, klasse, halbjahr, zeilen,
+      // Beratungszettel zur mündlichen Prüfung: nur SPA und nur Klassenleitung
+      // (siehe Route /klassen/:id/beratungszettel). Der Schalter steuert nur die
+      // Sichtbarkeit des Knopfes -- die Route prüft beides selbst noch einmal.
+      darfBeratungszettel: klasse.notenschluessel === 'SPA' && userIstKlassenlehrer(request.user, klasse.id),
     });
+  });
+
+  // ---------- Beratungszettel zur mündlichen Prüfung (nur SPA) ----------
+  // Amtliches Formular je Prüfling, gefüllt aus denselben Werten wie das
+  // Abschlusszeugnis (Zeugnispositionen = Vornote, Prüfungsblock =
+  // schriftliche Prüfung), siehe src/beratungszettel.js. Bewusst eng gefasst:
+  // nur SPA-Klassen und nur die Klassenleitung (bzw. der Admin) -- für andere
+  // Notenschlüssel gibt es dieses Blatt nicht, dort antwortet die Route 404.
+  fastify.get('/klassen/:id/beratungszettel', async (request, reply) => {
+    const klasse = getDb().prepare(`
+      SELECT k.*, s.bezeichnung AS schuljahr_bezeichnung
+      FROM klassen k JOIN schuljahre s ON s.id = k.schuljahr_id WHERE k.id = ?
+    `).get(request.params.id);
+    if (!klasse) return reply.code(404).viewEjs('error.ejs', { code: 404, message: 'Klasse nicht gefunden.' });
+    if (klasse.notenschluessel !== 'SPA') {
+      return reply.code(404).viewEjs('error.ejs', {
+        code: 404, message: 'Beratungszettel zur mündlichen Prüfung gibt es nur für SPA-Klassen.',
+      });
+    }
+    if (!userIstKlassenlehrer(request.user, klasse.id)) {
+      return reply.code(403).viewEjs('error.ejs', {
+        code: 403, message: 'Nur die Klassenleitung oder der Admin darf die Beratungszettel erzeugen.',
+      });
+    }
+    let puffer;
+    try {
+      puffer = await beratungszettelDocx(getDb(), klasse);
+    } catch (fehler) {
+      if (/keine Prüflinge/.test(fehler.message)) {
+        return reply.code(404).viewEjs('error.ejs', {
+          code: 404, message: 'Diese Klasse hat keine Schüler/innen -- es gibt nichts zu drucken.',
+        });
+      }
+      request.log.error({ err: fehler, klasse: klasse.id }, 'beratungszettel: Erzeugung fehlgeschlagen');
+      return reply.code(500).viewEjs('error.ejs', {
+        code: 500, message: 'Der Beratungszettel konnte nicht erzeugt werden. Bitte die Klassenleitung informieren.',
+      });
+    }
+    const dateiname = `Beratungszettel_${klasse.name}_${klasse.schuljahr_bezeichnung}.docx`.replace(/[^\w.-]+/g, '_');
+    return reply
+      .header('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+      .header('Content-Disposition', `attachment; filename="${dateiname}"`)
+      .send(puffer);
   });
 
   // ---------- SPA-Abschlusszeugnis: Quellfächer je Person wählen ----------

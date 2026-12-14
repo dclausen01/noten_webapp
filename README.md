@@ -607,6 +607,27 @@ Fächer), und — per Knopfdruck aufklappbar — allen Notizen aus
 Notenbesprechungen/Notenkonferenzen (siehe unten) als Vorbereitung für
 Halbjahresgespräche.
 
+### Beratungszettel zur mündlichen Prüfung (SPA)
+
+In der **Zeugnisübersicht** einer SPA-Klasse (4. Halbjahr) erzeugt der Knopf
+**🖨️ Beratungszettel mündliche Prüfung** das amtliche Formular „Notenbekanntgabe
+und Erklärung des Prüflings zur mündlichen Prüfung“ als Word-Dokument — ein
+Blatt je Prüfling (drei Seiten: Vorderseite, Rückseite mit § 19 BS-PrüVO,
+Erklärung nach § 20 (5)), Seitenzählung je Blatt neu beginnend.
+
+Die Werte kommen aus derselben Berechnung wie das Abschlusszeugnis
+(`zeugnisMitQuellen()`): **Vornote** aus den Zeugnispositionen, **schriftlich**
+aus dem Prüfungsblock. „mündlich“ und „Abschl.“ bleiben leer, weil sie erst nach
+der mündlichen Prüfung entstehen. Die Fachtabelle des Formulars wird über den
+WinSchool-Code seiner Kopfzelle angesprochen (`BFSDE`, `SA21`, …), nicht über
+Spaltennummern — eine geänderte Spaltenreihenfolge im Formular ändert nichts an
+der Zuordnung (`src/beratungszettel.js`, Vorlage
+`assets/beratungszettel-vorlage.docx`).
+
+Bewusst eng gefasst: nur **SPA-Klassen** (alle anderen Notenschlüssel → 404) und
+nur die **Klassenleitung** bzw. der Admin (sonst 403) — die Route prüft beides
+selbst, der Knopf ist zusätzlich an derselben Bedingung ausgeblendet.
+
 ## Kacheloptik für Übersichtsseiten & Theme-Umschalter
 
 ### Kacheloptik (`.klasse-liste`/`.kachel-*` in `static/css/app.css`)

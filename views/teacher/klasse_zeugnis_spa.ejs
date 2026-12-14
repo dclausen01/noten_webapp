@@ -1,6 +1,13 @@
 <h1>Zeugnisübersicht: <%= klasse.name %> <small>(<%= klassenSchuljahrText(klasse) %>, SPA<%= klasse.spa_bildungsgang === 'SPA_PIA' ? ' PiA' : '' %>)</small></h1>
 <p class="kopf-aktionen">
   <a class="btn btn-zurueck" href="/teacher/klassen/<%= klasse.id %>">← Zur Klasse</a>
+  <%# Beratungszettel: nur SPA (diese Seite gibt es nur für SPA) und nur Klassenleitung %>
+  <% if (typeof darfBeratungszettel !== 'undefined' && darfBeratungszettel && klasse.notenschluessel === 'SPA') { %>
+    <a class="btn" href="/teacher/klassen/<%= klasse.id %>/beratungszettel"
+       title="Amtliches Formular „Notenbekanntgabe und Erklärung des Prüflings zur mündlichen Prüfung“ – ein Blatt je Prüfling, gefüllt mit Vornote (Abschlusszeugnis) und Note der schriftlichen Prüfung">
+      🖨️ Beratungszettel mündliche Prüfung (Word)
+    </a>
+  <% } %>
 </p>
 <p class="hint">
   Live berechnete Endnoten/Tendenzen (siehe src/spa-noten-service.js) -- keine gespeicherte
